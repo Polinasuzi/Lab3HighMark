@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Стрелочный индикатор · 10 делений · Клавиатура 0–9</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none; /* легкий акцент, чтобы при клике на кнопки не выделялся текст */
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(145deg, #f0f4fa 0%, #e6edf4 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+            transition: background-color 0.25s ease;
+        }
+
+        /* КОНТЕЙНЕР КАРТОЧКИ */
+        .card {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(2px);
+            border-radius: 56px;
+            padding: 2rem 1.8rem 2.2rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        h2 {
+            font-weight: 600;
+            font-size: 1.65rem;
+            color: #1e2f3e;
+            margin-bottom: 0.25rem;
+            letter-spacing: -0.2px;
+        }
+
+        .sub {
+            color: #4a627a;
+            border-bottom: 1px solid #cbdde9;
+            display: inline-block;
+            padding-bottom: 6px;
+            margin-bottom: 28px;
+            font-weight: 500;
+        }
+
+        /* ---------- СТРЕЛОЧНЫЙ ИНДИКАТОР (Range + кастомные метки) ---------- */
+        .indicator-area {
+            background: #ffffffcc;
+            border-radius: 48px;
+            padding: 18px 12px 12px 12px;
+            margin-bottom: 28px;
+            box-shadow: inset 0 1px 3px #0001, 0 8px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .range-container {
+            position: relative;
+            width: 100%;
+            margin: 20px 0 10px;
+        }
+
+        /* Кастомный range (стрелочный индикатор) */
+        .arrow-range {
+            width: 100%;
+            height: 12px;
+            -webkit-appearance: none;
+            background: linear-gradient(90deg, #2c7da0 0%, #61a5c2 25%, #a9d6e5 50%, #e0eefa 75%, #f2f9ff 100%);
+            border-radius: 20px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .arrow-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 28px;
+            height: 28px;
+            background: #1e3b4f;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: 0.1s;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" width="18px" height="18px"><path d="M8 5v14l11-7z"/></svg>');
+            background-size: 55%;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-color: #1f6392;
+        }
+        .arrow-range::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background-color: #0e4b6e;
+        }
+        .arrow-range::-moz-range-thumb {
+            width: 26px;
+            height: 26px;
+            background: #1f6392;
+            border-radius: 50%;
+            border: 2px solid white;
+            cursor: pointer;
+        }
+
+        /* Метки делений (0-9) */
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 14px;
+            padding: 0 6px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .scale-labels span {
+            font-size: 0.9rem;
+            background: #eef3fc;
+            width: 30px;
+            text-align: center;
+            border-radius: 30px;
+            transition: 0.1s;
+        }
+        .highlight-label {
+            background: #ffd966;
+            color: #1f3b4c;
+            font-weight: bold;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        /* поле вывода значения */
+        .value-box {
+            background: #e9f0f5;
+            border-radius: 60px;
+            display: inline-flex;
+            align-items: baseline;
+            gap: 12px;
+            padding: 10px 24px;
+            margin: 10px 0 6px;
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+        .value-number {
+            font-size: 2.7rem;
+            color: #0f2b3b;
+            min-width: 55px;
+            text-align: center;
+        }
+        .value-label {
+            font-size: 1rem;
+            color: #3f6b8c;
+        }
+
+        /* ---------- КЛАВИАТУРА (0-9) ---------- */
+        .keyboard {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 14px;
+            margin: 32px 0 20px;
+        }
+        .num-btn {
+            background: #ffffff;
+            border: none;
+            font-size: 1.8rem;
+            font-weight: 700;
+            padding: 16px 0;
+            border-radius: 38px;
+            color: #1e4663;
+            box-shadow: 0 8px 0 #b9c8da;
+            cursor: pointer;
+            transition: 0.07s linear;
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+        .num-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 3px 0 #b9c8da;
+        }
+        .num-btn:hover {
+            background: #f0f8ff;
+        }
+
+        /* сброс / информация */
+        .info-note {
+            font-size: 0.75rem;
+            color: #6c86a3;
+            margin-top: 16px;
+            border-top: 1px dashed #cbdde9;
+            padding-top: 16px;
+        }
+
+        /* АНИМАЦИЯ для смены цвета (красный фон / индикатор) */
+        /* По условию: если число > 5, цвет любого элемента должен стать красным. 
+           Сделаем активным изменение ФОНА САМОГО СТРЕЛОЧНОГО ИНДИКАТОРА (область range) 
+           + дополнительно можно менять фон тела, но по заданию «цвет любого элемента» — сделаем и то и другое на выбор,
+           но основным будет изменение обводки/фона области индикатора.
+           Также по желанию body получает легкий красный оттенок при value>5, что добавляет выразительности. */
+        .indicator-area {
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+        /* красный режим для индикатора (самого блока со стрелкой) */
+        .indicator-area.red-alert {
+            background: #ffe5e5;
+            box-shadow: 0 0 0 2px #ff9e9e, inset 0 0 0 1px #ffb7b7;
+        }
+        /* дополнительная смена фона body — эффектно, но не перебивает (можно отключить, но задание просит "любой элемент") */
+        body.red-bg {
+            background: #ffebee;
+        }
+        /* кнопки клавиатуры тоже могут получить акцент при режиме >5, но по желанию, чтобы подчеркнуть интерактив */
+        .num-btn.red-mode {
+            background: #fff0f0;
+            color: #b11;
+        }
+
+        /* адаптив */
+        @media (max-width: 520px) {
+            .card { padding: 1.5rem; }
+            .num-btn { font-size: 1.5rem; padding: 12px 0; }
+            .value-number { font-size: 2rem; }
+        }
+        button {
+            background: none;
+            border: none;
+        }
+        .reset-tip {
+            background: #ecf3f9;
+            border-radius: 30px;
+            padding: 6px 10px;
+            font-size: 0.7rem;
+            display: inline-block;
+            color: #346c92;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>🎯 Стрелочный индикатор</h2>
+    <div class="sub">10 делений · значения от 0 до 9</div>
+
+    <!-- Зона индикатора (именно она будет менять цвет при числе >5) -->
+    <div class="indicator-area" id="indicatorArea">
+        <div class="range-container">
+            <input type="range" id="arrowSlider" class="arrow-range" min="0" max="9" step="1" value="0">
+        </div>
+        <div class="scale-labels" id="scaleLabels">
+            <!-- динамически заполним 0..9 скриптом, но можно и статически -->
+        </div>
+        <div class="value-box">
+            <span class="value-label">Текущее значение</span>
+            <span class="value-number" id="currentValueDisplay">0</span>
+        </div>
+    </div>
+
+    <!-- Цифровая клавиатура 0-9 -->
+    <div class="keyboard" id="keyboardContainer">
+        <!-- генерация через JS, но продублирую для наглядности: 10 кнопок 0..9 -->
+    </div>
+    <div class="info-note">
+        ⚡ Нажми на любую цифру (0–9) → стрелочный индикатор покажет это число.<br>
+        🔴 Если число <strong>больше 5</strong> → <strong>фон индикатора становится красным</strong> (и тело страницы слегка краснеет).<br>
+        🧩 Можно также двигать ползунок — синхронизация с клавиатурой.
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ------ ЭЛЕМЕНТЫ ------
+        const slider = document.getElementById('arrowSlider');
+        const valueDisplaySpan = document.getElementById('currentValueDisplay');
+        const indicatorArea = document.getElementById('indicatorArea');
+        const bodyEl = document.body;
+        const labelsContainer = document.getElementById('scaleLabels');
+        const keyboardDiv = document.getElementById('keyboardContainer');
+
+        // ------ СОСТОЯНИЕ ------
+        let currentValue = 0;    // 0..9
+
+        // ------ ФУНКЦИЯ ОБНОВЛЕНИЯ UI (ИНДИКАТОР + ЦВЕТ + МЕТКИ)------
+        function updateAllUI(value) {
+            // 1. Обновляем значение слайдера (если не вызывает рекурсию)
+            if (slider.value != value) {
+                slider.value = value;
+            }
+            // 2. Обновляем текстовое отображение числа
+            valueDisplaySpan.textContent = value;
+            currentValue = value;
+
+            // 3. ГЛАВНОЕ: Проверка условия число > 5 -> меняем цвет любого элемента
+            // По заданию: "если введенное число больше 5, цвет любого элемента должен стать красным"
+            // Реализуем: фон области .indicator-area становится красноватым + дополнительно body получает оттенок.
+            // Также выделим активную метку на шкале.
+            const isRed = (value > 5);
+            
+            if (isRed) {
+                // Добавляем красный класс на индикатор (основной элемент)
+                indicatorArea.classList.add('red-alert');
+                // Доп. элемент: фон страницы тоже краснеет (можно убрать, но соответствует "любой элемент становится красным")
+                bodyEl.classList.add('red-bg');
+                // Также можно кнопкам добавить класс, но это опционально — оставим как дополнительный акцент
+                const allBtns = document.querySelectorAll('.num-btn');
+                allBtns.forEach(btn => btn.classList.add('red-mode'));
+            } else {
+                // Убираем красные эффекты
+                indicatorArea.classList.remove('red-alert');
+                bodyEl.classList.remove('red-bg');
+                const allBtns = document.querySelectorAll('.num-btn');
+                allBtns.forEach(btn => btn.classList.remove('red-mode'));
+            }
+
+            // 4. Подсветить активную метку на шкале (0..9) для наглядности (необязательно, но улучшает UX)
+            const allLabels = document.querySelectorAll('.scale-labels span');
+            allLabels.forEach((label, idx) => {
+                if (idx === value) {
+                    label.classList.add('highlight-label');
+                } else {
+                    label.classList.remove('highlight-label');
+                }
+            });
+        }
+
+        // ------ УСТАНОВКА НОВОГО ЗНАЧЕНИЯ (из внешнего источника: клавиатура или слайдер) ------
+        function setValue(newValue) {
+            // валидация границ от 0 до 9 включительно
+            if (typeof newValue !== 'number') return;
+            let clamped = Math.min(9, Math.max(0, Math.floor(newValue)));
+            if (isNaN(clamped)) clamped = 0;
+            
+            if (currentValue !== clamped) {
+                updateAllUI(clamped);
+                // синхронизация слайдера (обновить position)
+                slider.value = clamped;
+            } else {
+                // даже если значение не изменилось, убедимся что UI в актуальном цвете (на случай повторного нажатия)
+                updateAllUI(clamped);
+            }
+        }
+
+        // ------ СОЗДАНИЕ МЕТОК 0–9 (шкала) ------
+        function buildScaleLabels() {
+            labelsContainer.innerHTML = '';
+            for (let i = 0; i <= 9; i++) {
+                const span = document.createElement('span');
+                span.textContent = i;
+                labelsContainer.appendChild(span);
+            }
+            // начальная подсветка нулевой метки
+            const firstLabel = labelsContainer.querySelector('span');
+            if (firstLabel) firstLabel.classList.add('highlight-label');
+        }
+
+        // ------ СОЗДАНИЕ КЛАВИАТУРЫ (10 кнопок 0..9) ------
+        function buildKeyboard() {
+            keyboardDiv.innerHTML = '';
+            for (let digit = 0; digit <= 9; digit++) {
+                const btn = document.createElement('button');
+                btn.textContent = digit;
+                btn.classList.add('num-btn');
+                // событие при клике: установить значение digit
+                btn.addEventListener('click', (function(d) {
+                    return function() {
+                        setValue(d);
+                        // так же создаем легкую тактильную имитацию
+                        btn.style.transform = 'scale(0.96)';
+                        setTimeout(() => { btn.style.transform = ''; }, 100);
+                    };
+                })(digit));
+                keyboardDiv.appendChild(btn);
+            }
+        }
+
+        // ------ ОБРАБОТЧИК ДЛЯ СЛАЙДЕРА (стрелочный индикатор двигается) ------
+        function handleSliderChange(e) {
+            const val = parseInt(e.target.value, 10);
+            if (!isNaN(val)) {
+                setValue(val);
+            }
+        }
+
+        // ------ ДОПОЛНИТЕЛЬНО: СИНХРОНИЗАЦИЯ ПРИ ЛЮБОМ ИЗМЕНЕНИИ СЛАЙДЕРА (input) ------
+        function handleSliderInput(e) {
+            const val = parseInt(e.target.value, 10);
+            if (!isNaN(val)) {
+                // быстрая синхронизация без лишних проверок, обновляем только display
+                if (currentValue !== val) {
+                    currentValue = val;
+                    valueDisplaySpan.textContent = val;
+                    const isRedNow = (val > 5);
+                    if (isRedNow) {
+                        indicatorArea.classList.add('red-alert');
+                        bodyEl.classList.add('red-bg');
+                        document.querySelectorAll('.num-btn').forEach(btn => btn.classList.add('red-mode'));
+                    } else {
+                        indicatorArea.classList.remove('red-alert');
+                        bodyEl.classList.remove('red-bg');
+                        document.querySelectorAll('.num-btn').forEach(btn => btn.classList.remove('red-mode'));
+                    }
+                    // обновить активную метку
+                    const allLabels = document.querySelectorAll('.scale-labels span');
+                    allLabels.forEach((label, idx) => {
+                        if (idx === val) label.classList.add('highlight-label');
+                        else label.classList.remove('highlight-label');
+                    });
+                    // синхронизируем скрытое значение currentValue
+                    slider.value = val;
+                } else {
+                    // перепроверка цвета на случай если value > 5 и не обновлен ранее
+                    const shouldRed = (currentValue > 5);
+                    if (shouldRed && !indicatorArea.classList.contains('red-alert')) {
+                        indicatorArea.classList.add('red-alert');
+                        bodyEl.classList.add('red-bg');
+                    } else if (!shouldRed && indicatorArea.classList.contains('red-alert')) {
+                        indicatorArea.classList.remove('red-alert');
+                        bodyEl.classList.remove('red-bg');
+                    }
+                }
+            }
+        }
+
+        // ------ ИНИЦИАЛИЗАЦИЯ И ПОДПИСКИ ------
+        function init() {
+            buildScaleLabels();       // создаем деления 0..9
+            buildKeyboard();          // кнопки 0-9
+            // начальное значение 0
+            slider.value = 0;
+            currentValue = 0;
+            updateAllUI(0);
+            
+            // События для слайдера (стрелочный индикатор)
+            slider.addEventListener('input', handleSliderInput);
+            slider.addEventListener('change', handleSliderChange);
+            
+            // Дополнительная гарантия: Если кто-то кликает на метки шкалы? не требовалось, но не мешает, но мы сделаем по заданию клавиатуру
+            // также можно повесить глобальный обработчик нажатий клавиш (клавиатура ПК) — бонус, чтобы удобнее тестировать
+            window.addEventListener('keydown', (e) => {
+                const key = e.key;
+                if (/^[0-9]$/.test(key)) {
+                    e.preventDefault();
+                    const digit = parseInt(key, 10);
+                    if (!isNaN(digit) && digit >= 0 && digit <= 9) {
+                        setValue(digit);
+                        // добавим визуальный фидбек на нажатой кнопке клавиатуры (если она существует)
+                        const btns = document.querySelectorAll('.num-btn');
+                        btns.forEach(btn => {
+                            if (btn.textContent === key) {
+                                btn.style.transform = 'scale(0.94)';
+                                setTimeout(() => { btn.style.transform = ''; }, 120);
+                            }
+                        });
+                    }
+                }
+            });
+        }
+
+        // запускаем всё после полной загрузки DOM
+        init();
+    })();
+</script>
+</body>
+</html>
